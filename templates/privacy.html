@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — Spendly{% endblock %}
+
+{% block content %}
+<style>
+    .privacy-page {
+        max-width: 800px;
+        margin: 4rem auto;
+        padding: 0 2rem;
+    }
+    .privacy-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .privacy-title {
+        font-family: var(--font-display);
+        font-size: 2.5rem;
+        color: var(--ink);
+        margin-bottom: 1rem;
+    }
+    .privacy-subtitle {
+        color: var(--ink-muted);
+        font-size: 1.1rem;
+    }
+    .privacy-section {
+        margin-bottom: 2.5rem;
+    }
+    .privacy-section h2 {
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        color: var(--ink);
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.5rem;
+    }
+    .privacy-section p {
+        color: var(--ink-soft);
+        margin-bottom: 1rem;
+    }
+    .privacy-footer {
+        margin-top: 4rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+    }
+</style>
+
+<div class="privacy-page">
+    <header class="privacy-header">
+        <h1 class="privacy-title">Privacy Policy</h1>
+        <p class="privacy-subtitle">Your privacy is important to us. Learn how we handle your data.</p>
+    </header>
+
+    <section class="privacy-section">
+        <h2>1. Data We Collect</h2>
+        <p>To provide our services, Spendly collects the following information:</p>
+        <p><strong>Account Information:</strong> Email address and password used for authentication.</p>
+        <p><strong>Financial Data:</strong> Expense records, categories, amounts, and dates that you manually input into the application.</p>
+        <p><strong>Usage Data:</strong> Basic logs related to your interaction with the app to help us improve performance and security.</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2>2. How We Use Your Data</h2>
+        <p>We use the collected information exclusively to:</p>
+        <p>Provide and maintain your personal expense tracking dashboard.</p>
+        <p>Allow you to manage and edit your financial records.</p>
+        <p>Ensure the security and integrity of your account.</p>
+        <p>We do not use your data for advertising or sell it to third-party data brokers.</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2>3. Data Storage</h2>
+        <p>Your data is stored on secure servers. We implement industry-standard security measures to protect your information from unauthorized access, alteration, or deletion.</p>
+        <p>You have full control over your data and may request a full export or deletion of your account and associated records at any time.</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2>4. Third Party Services</h2>
+        <p>Spendly does not share your personal or financial data with third-party services, except where required by law or for essential infrastructure (e.g., secure hosting providers).</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2>5. Contact Us</h2>
+        <p>If you have any questions about this Privacy Policy or your data, please contact us through the support channel within the application or at privacy@spendly.example.com.</p>
+    </section>
+
+    <footer class="privacy-footer">
+        Last updated: July 23, 2026
+    </footer>
+</div>
+{% endblock %}
