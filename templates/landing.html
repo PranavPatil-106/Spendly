@@ -3,58 +3,156 @@
 {% block title %}Spendly — Track Every Rupee{% endblock %}
 
 {% block content %}
+<style>
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal-container {
+        position: relative;
+        width: 90%;
+        max-width: 800px;
+        background: var(--paper-card);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal-container {
+        transform: scale(1);
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.5);
+        color: white;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: background 0.2s;
+    }
+
+    .modal-close:hover {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    .video-wrapper {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+        height: 0;
+        overflow: hidden;
+    }
+
+    .video-wrapper iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+</style>
 
 <section class="hero">
-    <div class="hero-inner">
-        <div class="hero-badge">Personal Finance Tracker</div>
+    <div class="hero-content">
+        <div class="hero-badge">Free to use · No credit card needed</div>
         <h1 class="hero-title">
-            Know where your<br>
-            <em>money goes</em>
+            Track every rupee.<br>
+            <em class="accent-text">Know where it goes.</em>
         </h1>
         <p class="hero-subtitle">
-            Log expenses, understand your spending patterns,
-            and take control of your financial life —
-            one transaction at a time.
+            Spendly helps you log expenses, spot patterns, and stay on budget — without the spreadsheet headache.
         </p>
         <div class="hero-actions">
-            <a href="{{ url_for('register') }}" class="btn-primary">Start tracking free</a>
-            <a href="{{ url_for('login') }}" class="btn-ghost">Sign in</a>
+            <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
+            <a href="#" class="btn-ghost" id="demo-btn">See how it works</a>
         </div>
     </div>
+
     <div class="hero-visual">
-        <div class="mock-card">
-            <div class="mock-card-header">
-                <span class="mock-label">March 2026</span>
-                <span class="mock-total">₹12,450</span>
+        <div class="dashboard-mockup">
+            <div class="dashboard-topbar">
+                <div class="topbar-dots">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                </div>
             </div>
-            <div class="mock-bars">
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Bills</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar" style="width: 72%"></div>
+            <div class="dashboard-body">
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <span class="card-label">This month</span>
+                        <span class="card-value">₹18,240</span>
+                        <span class="card-trend positive">+12% vs last</span>
                     </div>
-                    <span class="mock-amt">₹4,500</span>
+                    <div class="summary-card">
+                        <span class="card-label">Budget left</span>
+                        <span class="card-value">₹6,760</span>
+                        <span class="card-trend">43% remaining</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="card-label">Transactions</span>
+                        <span class="card-value">34</span>
+                        <span class="card-trend">this month</span>
+                    </div>
                 </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Food</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-2" style="width: 52%"></div>
+                <div class="expense-section">
+                    <div class="expense-row">
+                        <div class="row-info">
+                            <span class="row-cat">Food</span>
+                            <span class="row-val">₹5,200</span>
+                        </div>
+                        <div class="row-track">
+                            <div class="row-bar" style="width: 65%"></div>
+                        </div>
                     </div>
-                    <span class="mock-amt">₹3,200</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Health</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-3" style="width: 33%"></div>
+                    <div class="expense-row">
+                        <div class="row-info">
+                            <span class="row-cat">Travel</span>
+                            <span class="row-val">₹3,100</span>
+                        </div>
+                        <div class="row-track">
+                            <div class="row-bar" style="width: 40%"></div>
+                        </div>
                     </div>
-                    <span class="mock-amt">₹2,050</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Transport</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-4" style="width: 28%"></div>
+                    <div class="expense-row">
+                        <div class="row-info">
+                            <span class="row-cat">Bills</span>
+                            <span class="row-val">₹8,400</span>
+                        </div>
+                        <div class="row-track">
+                            <div class="row-bar" style="width: 85%"></div>
+                        </div>
                     </div>
-                    <span class="mock-amt">₹1,800</span>
                 </div>
             </div>
         </div>
@@ -88,5 +186,48 @@
         <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
     </div>
 </section>
+
+<div class="modal-overlay" id="video-modal">
+    <div class="modal-container">
+        <button class="modal-close" id="close-modal">&times;</button>
+        <div class="video-wrapper">
+            <iframe id="modal-video" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const demoBtn = document.getElementById('demo-btn');
+        const modal = document.getElementById('video-modal');
+        const closeBtn = document.getElementById('close-modal');
+        const videoIframe = document.getElementById('modal-video');
+
+        // Placeholder YouTube URL (embedded format)
+        const videoUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ";
+
+        function openModal(e) {
+            e.preventDefault();
+            videoIframe.src = videoUrl;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            videoIframe.src = ""; // Stop video playback
+            document.body.style.overflow = '';
+        }
+
+        demoBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    })();
+</script>
 
 {% endblock %}
