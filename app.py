@@ -1,9 +1,31 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, abort
-from database.db import init_db, seed_db, create_user
+from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
+from database.db import init_db, seed_db, create_user, get_user_by_email
+from werkzeug.security import check_password_hash
+from functools import wraps
 import sqlite3
 
 app = Flask(__name__)
 app.secret_key = 'dev-secret-key-for-spendly'
+
+
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if session.get("user_id") is None:
+            flash("Please log in to access this page.")
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+def guest_only(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if session.get("user_id") is not None:
+            flash("You are already logged in.")
+            return redirect(url_for('landing'))
+        return f(*args, **kwargs)
+    return decorated_function
 
 
 # ------------------------------------------------------------------ #
@@ -16,6 +38,7 @@ def landing():
 
 
 @app.route("/register", methods=["GET", "POST"])
+@guest_only
 def register():
     if request.method == "GET":
         return render_template("register.html")
@@ -46,9 +69,30 @@ def register():
     abort(405)
 
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
+@guest_only
 def login():
-    return render_template("login.html")
+    if request.method == "GET":
+        return render_template("login.html")
+
+    if request.method == "POST":
+        email = request.form.get("email")
+        password = request.form.get("password")
+
+        if not email or not password:
+            flash("Email and password are required.")
+            return render_template("login.html")
+
+        user = get_user_by_email(email)
+        if user and check_password_hash(user['password_hash'], password):
+            session["user_id"] = user['id']
+            flash("Welcome back!")
+            return redirect(url_for('landing'))
+        else:
+            flash("Invalid email or password.")
+            return render_template("login.html")
+
+    abort(405)
 
 
 @app.route("/terms")
@@ -67,10 +111,13 @@ def privacy():
 
 @app.route("/logout")
 def logout():
-    return "Logout — coming in Step 3"
+    session.clear()
+    flash("You have been logged out.")
+    return redirect(url_for('login'))
 
 
 @app.route("/profile")
+@login_required
 def profile():
     return "Profile page — coming in Step 4"
 
