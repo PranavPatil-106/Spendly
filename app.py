@@ -23,7 +23,7 @@ def guest_only(f):
     def decorated_function(*args, **kwargs):
         if session.get("user_id") is not None:
             flash("You are already logged in.")
-            return redirect(url_for('landing'))
+            return redirect(url_for('profile'))
         return f(*args, **kwargs)
     return decorated_function
 
@@ -87,7 +87,7 @@ def login():
         if user and check_password_hash(user['password_hash'], password):
             session["user_id"] = user['id']
             flash("Welcome back!")
-            return redirect(url_for('landing'))
+            return redirect(url_for('profile'))
         else:
             flash("Invalid email or password.")
             return render_template("login.html")
@@ -119,7 +119,47 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
-    return "Profile page — coming in Step 4"
+    # Hardcoded user data
+    user_info = {
+        "name": "Alex Johnson",
+        "email": "alex.j@example.com",
+        "member_since": "January 2024",
+        "initials": "AJ"
+    }
+
+    # Summary statistics
+    summary_stats = {
+        "total_spent": "₹45,200",
+        "transaction_count": 128,
+        "top_category": "Dining"
+    }
+
+    # Recent transaction history
+    transactions = [
+        {"date": "2024-07-28", "description": "Starbucks Coffee", "category": "Dining", "amount": "₹350"},
+        {"date": "2024-07-27", "description": "Amazon AWS", "category": "Services", "amount": "₹1,200"},
+        {"date": "2024-07-26", "description": "Uber Ride", "category": "Transport", "amount": "₹450"},
+        {"date": "2024-07-25", "description": "Grocery Store", "category": "Groceries", "amount": "₹2,100"},
+        {"date": "2024-07-24", "description": "Netflix Subscription", "category": "Entertainment", "amount": "₹499"},
+    ]
+
+    # Category breakdown for the progress bars
+    category_breakdown = [
+        {"category": "Dining", "amount": "₹12,000", "percentage": 26},
+        {"category": "Services", "amount": "₹8,000", "percentage": 18},
+        {"category": "Transport", "amount": "₹5,000", "percentage": 11},
+        {"category": "Groceries", "amount": "₹7,000", "percentage": 15},
+        {"category": "Others", "amount": "₹13,200", "percentage": 30},
+    ]
+
+    return render_template(
+        "profile.html",
+        user=user_info,
+        stats=summary_stats,
+        transactions=transactions,
+        categories=category_breakdown
+    )
+
 
 
 @app.route("/expenses/add")
