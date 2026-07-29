@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
 from database.db import init_db, seed_db, create_user, get_user_by_email
+from database.queries import get_user_by_id, get_summary_stats, get_recent_transactions, get_category_breakdown
 from werkzeug.security import check_password_hash
 from functools import wraps
 import sqlite3
@@ -119,38 +120,13 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
-    # Hardcoded user data
-    user_info = {
-        "name": "Alex Johnson",
-        "email": "alex.j@example.com",
-        "member_since": "January 2024",
-        "initials": "AJ"
-    }
+    user_id = session.get("user_id")
+    user_info = get_user_by_id(user_id)
+    summary_stats = get_summary_stats(user_id)
 
-    # Summary statistics
-    summary_stats = {
-        "total_spent": "₹45,200",
-        "transaction_count": 128,
-        "top_category": "Dining"
-    }
+    transactions = get_recent_transactions(user_id)
 
-    # Recent transaction history
-    transactions = [
-        {"date": "2024-07-28", "description": "Starbucks Coffee", "category": "Dining", "amount": "₹350"},
-        {"date": "2024-07-27", "description": "Amazon AWS", "category": "Services", "amount": "₹1,200"},
-        {"date": "2024-07-26", "description": "Uber Ride", "category": "Transport", "amount": "₹450"},
-        {"date": "2024-07-25", "description": "Grocery Store", "category": "Groceries", "amount": "₹2,100"},
-        {"date": "2024-07-24", "description": "Netflix Subscription", "category": "Entertainment", "amount": "₹499"},
-    ]
-
-    # Category breakdown for the progress bars
-    category_breakdown = [
-        {"category": "Dining", "amount": "₹12,000", "percentage": 26},
-        {"category": "Services", "amount": "₹8,000", "percentage": 18},
-        {"category": "Transport", "amount": "₹5,000", "percentage": 11},
-        {"category": "Groceries", "amount": "₹7,000", "percentage": 15},
-        {"category": "Others", "amount": "₹13,200", "percentage": 30},
-    ]
+    category_breakdown = get_category_breakdown(user_id)
 
     return render_template(
         "profile.html",
