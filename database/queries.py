@@ -33,15 +33,24 @@ def get_user_by_id(user_id):
             "initials": initials
         }
 
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, date_from=None, date_to=None):
     """
     Calculates total spending, transaction count, and identifies the top category.
+    Supports optional date range filtering.
     """
     with get_db() as conn:
+        # Base query filters
+        where_clause = "WHERE user_id = ?"
+        params = [user_id]
+
+        if date_from and date_to:
+            where_clause += " AND date BETWEEN ? AND ?"
+            params.extend([date_from, date_to])
+
         # Total spend and count
         stats = conn.execute(
-            "SELECT SUM(amount) as total, COUNT(*) as count FROM expenses WHERE user_id = ?",
-            (user_id,)
+            f"SELECT SUM(amount) as total, COUNT(*) as count FROM expenses {where_clause}",
+            params
         ).fetchone()
 
         total = stats['total'] if stats['total'] else 0.0
@@ -49,8 +58,8 @@ def get_summary_stats(user_id):
 
         # Top category
         top_cat = conn.execute(
-            "SELECT category FROM expenses WHERE user_id = ? GROUP BY category ORDER BY SUM(amount) DESC LIMIT 1",
-            (user_id,)
+            f"SELECT category FROM expenses {where_clause} GROUP BY category ORDER BY SUM(amount) DESC LIMIT 1",
+            params
         ).fetchone()
 
         top_category = top_cat['category'] if top_cat else "—"
@@ -61,14 +70,21 @@ def get_summary_stats(user_id):
             "top_category": top_category
         }
 
-def get_recent_transactions(user_id, limit=10):
+def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """
-    Retrieves the most recent transactions for a user.
+    Retrieves the most recent transactions for a user, optionally filtered by date.
     """
     with get_db() as conn:
+        where_clause = "WHERE user_id = ?"
+        params = [user_id]
+
+        if date_from and date_to:
+            where_clause += " AND date BETWEEN ? AND ?"
+            params.extend([date_from, date_to])
+
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses WHERE user_id = ? ORDER BY date DESC LIMIT ?",
-            (user_id, limit)
+            f"SELECT date, description, category, amount FROM expenses {where_clause} ORDER BY date DESC LIMIT ?",
+            params + [limit]
         ).fetchall()
 
         return [
@@ -81,15 +97,22 @@ def get_recent_transactions(user_id, limit=10):
             for row in rows
         ]
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     """
-    Calculates spend per category and percentage of total.
+    Calculates spend per category and percentage of total, optionally filtered by date.
     """
     with get_db() as conn:
+        where_clause = "WHERE user_id = ?"
+        params = [user_id]
+
+        if date_from and date_to:
+            where_clause += " AND date BETWEEN ? AND ?"
+            params.extend([date_from, date_to])
+
         # Get all categories and their totals
         rows = conn.execute(
-            "SELECT category, SUM(amount) as total FROM expenses WHERE user_id = ? GROUP BY category ORDER BY total DESC",
-            (user_id,)
+            f"SELECT category, SUM(amount) as total FROM expenses {where_clause} GROUP BY category ORDER BY total DESC",
+            params
         ).fetchall()
 
         if not rows:

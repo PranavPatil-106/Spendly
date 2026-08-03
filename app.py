@@ -4,6 +4,7 @@ from database.queries import get_user_by_id, get_summary_stats, get_recent_trans
 from werkzeug.security import check_password_hash
 from functools import wraps
 import sqlite3
+from datetime import datetime, timedelta
 
 app = Flask(__name__)
 app.secret_key = 'dev-secret-key-for-spendly'
@@ -122,18 +123,68 @@ def logout():
 def profile():
     user_id = session.get("user_id")
     user_info = get_user_by_id(user_id)
-    summary_stats = get_summary_stats(user_id)
 
-    transactions = get_recent_transactions(user_id)
+    # --- Date Filter Logic ---
+    date_from = request.args.get("date_from")
+    date_to = request.args.get("date_to")
 
-    category_breakdown = get_category_breakdown(user_id)
+    # Validate dates
+    valid_from = None
+    valid_to = None
+
+    if date_from:
+        try:
+            datetime.strptime(date_from, "%Y-%m-%d")
+            valid_from = date_from
+        except ValueError:
+            valid_from = None
+
+    if date_to:
+        try:
+            datetime.strptime(date_to, "%Y-%m-%d")
+            valid_to = date_to
+        except ValueError:
+            valid_to = None
+
+    # Handle range error
+    if valid_from and valid_to and valid_from > valid_to:
+        flash("Start date must be before end date.")
+        valid_from = None
+        valid_to = None
+
+    # Calculate Preset Ranges
+    today = datetime.now()
+
+    # This Month: 1st of current month to today
+    this_month_from = today.replace(day=1).strftime("%Y-%m-%d")
+    this_month_to = today.strftime("%Y-%m-%d")
+
+    # Last 3 Months: 90 days ago to today
+    three_months_from = (today - timedelta(days=90)).strftime("%Y-%m-%d")
+    three_months_to = today.strftime("%Y-%m-%d")
+
+    # Last 6 Months: 180 days ago to today
+    six_months_from = (today - timedelta(days=180)).strftime("%Y-%m-%d")
+    six_months_to = today.strftime("%Y-%m-%d")
+
+    # Fetch data with valid filters
+    summary_stats = get_summary_stats(user_id, valid_from, valid_to)
+    transactions = get_recent_transactions(user_id, date_from=valid_from, date_to=valid_to)
+    category_breakdown = get_category_breakdown(user_id, valid_from, valid_to)
 
     return render_template(
         "profile.html",
         user=user_info,
         stats=summary_stats,
         transactions=transactions,
-        categories=category_breakdown
+        categories=category_breakdown,
+        date_from=valid_from,
+        date_to=valid_to,
+        presets={
+            "this_month": (this_month_from, this_month_to),
+            "three_months": (three_months_from, three_months_to),
+            "six_months": (six_months_from, six_months_to),
+        }
     )
 
 
